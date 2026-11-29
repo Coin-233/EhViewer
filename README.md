@@ -20,15 +20,13 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/FooIbar/EhViewer/actions/workflows/ci.yml">
-    <img src="https://github.com/FooIbar/EhViewer/actions/workflows/ci.yml/badge.svg" alt="Github Actions">
+  <a href="https://github.com/Coin-233/EhViewer/actions/workflows/ci.yml">
+    <img src="https://github.com/Coin-233/EhViewer/actions/workflows/ci.yml/badge.svg" alt="Github Actions">
   </a>
   <a href="/LICENSE">
-    <img src="https://img.shields.io/github/license/FooIbar/EhViewer" alt="LICENSE">
+    <img src="https://img.shields.io/github/license/Coin-233/EhViewer" alt="LICENSE">
   </a>
-  <a href="https://www.codefactor.io/repository/github/FooIbar/EhViewer">
-    <img src="https://www.codefactor.io/repository/github/FooIbar/EhViewer/badge" alt="CodeFactor">
-  </a>
+  <a href="https://www.codefactor.io/repository/github/coin-233/ehviewer"><img src="https://www.codefactor.io/repository/github/coin-233/ehviewer/badge" alt="CodeFactor" /></a>
   <a href="https://github.com/FooIbar/EhViewer/releases">
     <img src="https://img.shields.io/github/v/release/FooIbar/EhViewer" alt="Release">
   </a>
