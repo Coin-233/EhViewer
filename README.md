@@ -27,11 +27,11 @@
     <img src="https://img.shields.io/github/license/Coin-233/EhViewer" alt="LICENSE">
   </a>
   <a href="https://www.codefactor.io/repository/github/coin-233/ehviewer"><img src="https://www.codefactor.io/repository/github/coin-233/ehviewer/badge" alt="CodeFactor" /></a>
-  <a href="https://github.com/FooIbar/EhViewer/releases">
-    <img src="https://img.shields.io/github/v/release/FooIbar/EhViewer" alt="Release">
+  <a href="https://github.com/Coin-233/EhViewer/releases">
+    <img src="https://img.shields.io/github/v/release/Coin-233/EhViewer" alt="Release">
   </a>
-  <a href="https://github.com/FooIbar/EhViewer/issues">
-    <img src="https://img.shields.io/github/issues/FooIbar/EhViewer" alt="Issues">
+  <a href="https://github.com/Coin-233/EhViewer/issues">
+    <img src="https://img.shields.io/github/issues/Coin-233/EhViewer" alt="Issues">
   </a>
 </p>
 
