@@ -56,11 +56,11 @@ android {
 
     defaultConfig {
         applicationId = "moe.tarsin.ehviewer.mod"
-        versionCode = 180065
+        versionCode = 180066
         versionName = if (snapshot) {
             "2.1.1-SNAPSHOT"
         } else {
-            "2.0.3"
+            "2.0.4"
         }
         buildConfigField("boolean", "SNAPSHOT", "$snapshot")
         buildConfigField("String", "RAW_VERSION_NAME", "\"$versionName\"")
