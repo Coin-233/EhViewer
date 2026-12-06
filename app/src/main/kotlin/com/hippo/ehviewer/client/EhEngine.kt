@@ -72,6 +72,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.HttpStatement
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.request
+import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.util.moveToByteArray
 import io.ktor.utils.io.pool.DirectByteBufferPool
@@ -106,6 +107,9 @@ private val Url.isLogin get() = segments.firstOrNull() == "bounce_login.php"
 
 @Serializable
 internal data class Announcement(val content: String)
+
+@Serializable
+internal data class RedownResponse(val url: String)
 
 @Serializable
 private data class ProxyQuota(
@@ -264,6 +268,16 @@ object EhEngine {
 
     suspend fun getAnnouncement() = ehRequest(EhUrl.URL_ANNOUNCEMENT, EhUrl.REFERER_EX)
         .executeAndParseAs<Announcement>().content
+
+    suspend fun getRedownArchiveUrl(url: String): String = ehRequest(EhUrl.URL_REDOWN, EhUrl.REFERER_EX, EhUrl.ORIGIN_EX) {
+        jsonBody {
+            put("url", url)
+        }
+    }.executeAndParseAs<RedownResponse>().url.also { redownUrl ->
+        val parsed = Url(redownUrl)
+        check(parsed.protocol == URLProtocol.HTTP || parsed.protocol == URLProtocol.HTTPS) { "Invalid redown archive URL" }
+        check(parsed.host.isNotBlank() && parsed.user.isNullOrEmpty() && parsed.password.isNullOrEmpty()) { "Invalid redown archive URL" }
+    }
 
     suspend fun getNews(parse: Boolean) = ehRequest(EhUrl.URL_NEWS, EhUrl.REFERER_E)
         .fetchUsingAsByteBuffer { if (parse) EventPaneParser.parse(this) else null }

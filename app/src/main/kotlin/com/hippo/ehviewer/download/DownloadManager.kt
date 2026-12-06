@@ -71,6 +71,7 @@ import com.hippo.ehviewer.util.AppConfig
 import com.hippo.ehviewer.util.insertWith
 import com.hippo.ehviewer.util.runAssertingNotMainThread
 import java.io.File
+import java.io.RandomAccessFile
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -221,39 +222,60 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
                 }
                 val archivePage = EhEngine.downloadArchive(info.gid, info.token, resolution, false)
                     ?: error("Archive unavailable")
-                val (url, referer) = ktorClient.resolveArchiveDownload(
+                val resolved = ktorClient.resolveArchiveDownload(
                     archivePage,
                     EhUrl.getArchiveUrl(info.gid, info.token),
                     ArchiveParser::parseArchiveUrl,
+                    EhEngine::getRedownArchiveUrl,
                 )
-                coroutineScope {
-                    val tracker = SpeedTracker()
-                    var contentLength = -1L
-                    var receivedSize = 0L
-                    val speedJob = launch {
-                        tracker.speedFlow().collect { speed ->
-                            info.speed = speed
-                            info.remaining = if (speed > 0L && contentLength > 0L) {
-                                (contentLength - receivedSize).coerceAtLeast(0L) / speed * 1000
-                            } else {
-                                -1
+                suspend fun runDownload(downloadUrl: String, downloadReferer: String) {
+                    coroutineScope {
+                        val tracker = SpeedTracker()
+                        var contentLength = -1L
+                        var receivedSize = 0L
+                        val speedJob = launch {
+                            tracker.speedFlow().collect { speed ->
+                                info.speed = speed
+                                info.remaining = if (speed > 0L && contentLength > 0L) {
+                                    (contentLength - receivedSize).coerceAtLeast(0L) / speed * 1000
+                                } else {
+                                    -1
+                                }
+                                mDownloadListener?.onDownload(info)
+                                mutableNotifyFlow.emit(info)
                             }
-                            mDownloadListener?.onDownload(info)
-                            mutableNotifyFlow.emit(info)
+                        }
+                        try {
+                            downloadArchive(downloadUrl, downloadReferer, workspace, Settings.archiveDownloadThreads.value) { total, done, bytesRead ->
+                                contentLength = total
+                                receivedSize = done
+                                if (bytesRead > 0) tracker.track(bytesRead)
+                                info.total = if (total > 0) 100 else -1
+                                info.finished = if (total > 0) (done * 100.0 / total).roundToInt().coerceIn(0, 100) else -1
+                                info.downloaded = info.finished
+                            }
+                        } finally {
+                            speedJob.cancelAndJoin()
                         }
                     }
-                    try {
-                        downloadArchive(url, referer, workspace, Settings.archiveDownloadThreads.value) { total, done, bytesRead ->
-                            contentLength = total
-                            receivedSize = done
-                            if (bytesRead > 0) tracker.track(bytesRead)
-                            info.total = if (total > 0) 100 else -1
-                            info.finished = if (total > 0) (done * 100.0 / total).roundToInt().coerceIn(0, 100) else -1
-                            info.downloaded = info.finished
-                        }
-                    } finally {
-                        speedJob.cancelAndJoin()
-                    }
+                }
+                try {
+                    runDownload(resolved.url, resolved.referer)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    if (resolved.proxied) throw e
+                    logcat(e)
+                    val redownUrl = EhEngine.getRedownArchiveUrl(resolved.url)
+                    RandomAccessFile(workspace, "rw").use { it.setLength(0) }
+                    info.speed = -1
+                    info.remaining = -1
+                    info.total = -1
+                    info.finished = 0
+                    info.downloaded = 0
+                    mDownloadListener?.onDownload(info)
+                    mutableNotifyFlow.emit(info)
+                    runDownload(redownUrl, resolved.referer)
                 }
             }
             info.speed = -1
